@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - College Library</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="brand">College Library</a>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('index') }}" class="active">Dashboard</a></li>
+                <li><a href="{{ url_for('books') }}">Books</a></li>
+                <li><a href="{{ url_for('students') }}">Students</a></li>
+                <li><a href="{{ url_for('issue') }}">Issue / Return</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h1>Library Dashboard</h1>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Book Copies</div>
+                <div class="stat-value">{{ total_books }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Available Copies</div>
+                <div class="stat-value">{{ available_books }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Registered Students</div>
+                <div class="stat-value">{{ total_students }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Currently Issued</div>
+                <div class="stat-value">{{ active_issues }}</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Recent Book Issues</h2>
+            {% if recent_issues %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Book Title</th>
+                                <th>Student</th>
+                                <th>Roll No.</th>
+                                <th>Issue Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in recent_issues %}
+                            <tr>
+                                <td>{{ item.book_title }}</td>
+                                <td>{{ item.student_name }}</td>
+                                <td>{{ item.roll_number }}</td>
+                                <td>{{ item.issue_date }}</td>
+                                <td>
+                                    <span class="badge {{ 'badge-issued' if item.status == 'Issued' else 'badge-returned' }}">
+                                        {{ item.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-state">No books have been issued yet.</p>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>
