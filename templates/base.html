@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Library Management System{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+
+                <div>
+                    <h2>Libra<span>ry</span></h2>
+                    <p>MANAGEMENT SYSTEM</p>
+                </div>
+            </div>
+
+            <div class="sidebar-menu">
+                <p class="menu-heading">MAIN MENU</p>
+
+                <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="{{ url_for('books') }}"
+                    class="nav-link {% if request.endpoint in ['books', 'delete_book'] %}active{% endif %}">
+                    <i class="fa-solid fa-book"></i>
+                    <span>Books</span>
+                </a>
+
+                <a href="{{ url_for('students') }}"
+                    class="nav-link {% if request.endpoint == 'students' %}active{% endif %}">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Students</span>
+                </a>
+
+                <a href="{{ url_for('issue') }}"
+                    class="nav-link {% if request.endpoint in ['issue', 'return_book'] %}active{% endif %}">
+                    <i class="fa-solid fa-book-open-reader"></i>
+                    <span>Issue & Return</span>
+                </a>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-footer-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <strong>College Library</strong>
+                    <small>Library Portal</small>
+                </div>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h3>{% block page_heading %}Dashboard{% endblock %}</h3>
+                    <p>Library Management System</p>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="admin-avatar">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+
+                    <div class="admin-info">
+                        <strong>Administrator</strong>
+                        <small>Library Admin</small>
+                    </div>
+                </div>
+            </header>
+
+
+            <section class="page-content">
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+                {% endwith %}
+
+                {% block content %}
+                {% endblock %}
+
+            </section>
+
+            <footer class="page-footer">
+                Library Management System &copy; 2026
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>
