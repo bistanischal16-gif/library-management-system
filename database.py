@@ -60,8 +60,8 @@ def init_db():
         )
     """)
 
-    # ADD NEW BOOK COLUMNS
-    add_column_if_missing(conn, "books", "isbn", "TEXT")
+    # ADD BOOK NUMBER AND CATEGORY
+    add_column_if_missing(conn, "books", "book_number", "TEXT")
     add_column_if_missing(conn, "books", "category", "TEXT")
 
     # Available quantity is separate from total quantity.
@@ -79,7 +79,7 @@ def init_db():
             "UPDATE books SET available = quantity"
         )
 
-    # ADD NEW STUDENT COLUMNS
+    # ADD STUDENT DETAILS
     add_column_if_missing(conn, "students", "department", "TEXT")
     add_column_if_missing(conn, "students", "email", "TEXT")
 
