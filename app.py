@@ -412,6 +412,68 @@ def return_book(issue_id):
     return redirect(url_for("issue"))
 
 
+@app.route("/support", methods=["GET", "POST"])
+def support():
+    conn = request_db()
+    report_types = {"lost": "Lost", "stolen": "Stolen", "damaged": "Damaged"}
+    form = {"book_id": None, "kind": "", "details": ""}
+    status = 200
+
+    if request.method == "POST":
+        form = {
+            "book_id": request.form.get("book_id", type=int),
+            "kind": request.form.get("kind", ""),
+            "details": request.form.get("details", "").strip(),
+        }
+        book_id = form["book_id"]
+        if book_id is None or not 1 <= book_id <= SQLITE_MAX_ID:
+            flash("Select a book from the catalog.", "error")
+        elif form["kind"] not in report_types:
+            flash("Select Lost, Stolen, or Damaged.", "error")
+        elif not 1 <= len(form["details"]) <= 2000:
+            flash("Enter a description of up to 2,000 characters.", "error")
+        else:
+            result = conn.execute("""
+                INSERT INTO book_reports (book_id, kind, details, reported_on)
+                SELECT id, ?, ?, ? FROM books WHERE id = ? AND archived = 0
+            """, (form["kind"], form["details"], date.today().isoformat(), book_id))
+            if result.rowcount:
+                conn.commit()
+                flash("Book report submitted.", "success")
+                return redirect(url_for("support"))
+            conn.rollback()
+            flash("Select a book from the catalog.", "error")
+        status = 400
+
+    catalog = conn.execute("""
+        SELECT id, title, author, book_number FROM books
+        WHERE archived = 0 ORDER BY title COLLATE NOCASE, id
+    """).fetchall()
+    reports = conn.execute("""
+        SELECT book_reports.*, books.title, books.book_number
+        FROM book_reports JOIN books ON books.id = book_reports.book_id
+        ORDER BY book_reports.resolved_on IS NOT NULL, book_reports.id DESC
+    """).fetchall()
+    return render_template(
+        "support.html", catalog=catalog, reports=reports, report_types=report_types, form=form
+    ), status
+
+
+@app.post(f"/support/<int(min=1,max={SQLITE_MAX_ID}):report_id>/resolve")
+def resolve_report(report_id):
+    conn = request_db()
+    result = conn.execute("""
+        UPDATE book_reports SET resolved_on = ?
+        WHERE id = ? AND resolved_on IS NULL
+    """, (date.today().isoformat(), report_id))
+    conn.commit()
+    if result.rowcount:
+        flash("Book report marked resolved.", "success")
+    else:
+        flash("This report is already resolved or could not be found.", "error")
+    return redirect(url_for("support"))
+
+
 # ================================
 # RUN APPLICATION
 # ================================

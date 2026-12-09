@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Library Management{% endblock %} · Folio</title>
+    <title>{% block title %}Library Management{% endblock %} · PAAN</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,13 +16,14 @@
         <aside class="sidebar">
             <a class="sidebar-brand" href="{{ url_for('index') }}">
                 <span class="brand-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
-                <span><strong>Folio</strong><small>Library Management</small></span>
+                <span><strong>PAAN</strong><small>Library Management</small></span>
             </a>
             {% set navigation = [
                 ('index', 'Dashboard', 'fa-chart-pie', ['index']),
                 ('books', 'Books', 'fa-book', ['books', 'edit_book']),
                 ('students', 'Students', 'fa-users', ['students']),
-                ('issue', 'Issue & Return', 'fa-arrow-right-arrow-left', ['issue'])
+                ('issue', 'Issue & Return', 'fa-arrow-right-arrow-left', ['issue']),
+                ('support', 'Help & Support', 'fa-circle-question', ['support'])
             ] %}
             <nav class="sidebar-menu" aria-label="Main navigation">
                 {% for endpoint, label, icon, active_endpoints in navigation %}

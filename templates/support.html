@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Help & Support{% endblock %}
+{% block page_heading %}Help & Support{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <h1>Help & Support</h1>
+        <p>Report a lost, stolen, or damaged library book and track its status.</p>
+    </div>
+</header>
+
+<section class="card" aria-labelledby="report-heading">
+    <h2 id="report-heading">Report a book</h2>
+    {% if catalog %}
+    <form method="post" action="{{ url_for('support') }}">
+        <div class="form-grid">
+            <label class="form-group">Book
+                <select name="book_id" required>
+                    <option value="">Select a book</option>
+                    {% for book in catalog %}
+                    <option value="{{ book.id }}"{% if book.id == form.book_id %} selected{% endif %}>
+                        {{ book.title }} · {{ book.author }}{% if book.book_number %} · {{ book.book_number }}{% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="form-group">Report type
+                <select name="kind" required>
+                    <option value="">Select a report type</option>
+                    {% for kind, label in report_types.items() %}
+                    <option value="{{ kind }}"{% if kind == form.kind %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="form-group report-description">What happened?
+                <textarea name="details" rows="4" maxlength="2000" required
+                    placeholder="Describe what happened and when you noticed it.">{{ form.details }}</textarea>
+            </label>
+        </div>
+        <button class="btn btn-primary" type="submit">Submit report</button>
+    </form>
+    {% else %}
+    <div class="empty-state"><a href="{{ url_for('books') }}">Add a book to the catalog</a> before filing a report.</div>
+    {% endif %}
+</section>
+
+<section class="card" aria-labelledby="history-heading">
+    <h2 id="history-heading">Book reports</h2>
+    {% if reports %}
+    <div class="table-wrap" role="region" aria-label="Book reports" tabindex="0">
+        <table>
+            <thead>
+                <tr><th scope="col">Book</th><th scope="col">Type</th><th scope="col">Details</th><th scope="col">Reported</th><th scope="col">Status</th><th scope="col">Action</th></tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td><strong>{{ report.title }}</strong>{% if report.book_number %}<br>{{ report.book_number }}{% endif %}</td>
+                    <td>{{ report_types[report.kind] }}</td>
+                    <td class="report-details">{{ report.details }}</td>
+                    <td>{{ report.reported_on }}</td>
+                    <td>
+                        {% if report.resolved_on %}
+                        <span class="badge badge-returned">Resolved</span><br>{{ report.resolved_on }}
+                        {% else %}
+                        <span class="badge badge-issued">Open</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if not report.resolved_on %}
+                        <form method="post" action="{{ url_for('resolve_report', report_id=report.id) }}">
+                            <button class="btn btn-secondary btn-sm" type="submit" aria-label="Resolve {{ report_types[report.kind]|lower }} report for {{ report.title }}">Mark resolved</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No book reports yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,10 +1,10 @@
-# Library Management System
+# PAAN Library Management
 
 A web application built using Python, Flask, SQLite, HTML and CSS.
 
 ## Live Website
 
-[Visit Library Management System](https://library-management-system-h6ek.onrender.com)
+[Visit PAAN](https://library-management-system-h6ek.onrender.com)
 
 ## Source Code
 
@@ -26,3 +26,4 @@ A web application built using Python, Flask, SQLite, HTML and CSS.
 - Return borrowed books
 - Search for books
 - View library dashboard
+- Report and track lost, stolen, and damaged books

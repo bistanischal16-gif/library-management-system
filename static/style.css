@@ -19,7 +19,7 @@ body { margin: 0; line-height: 1.5; }
 h1, h2, h4, p { margin: 0; }
 h1, h2, .sidebar-brand strong { font-family: "Manrope", system-ui, sans-serif; }
 a { color: inherit; text-decoration: none; }
-button, input, select { font: inherit; }
+button, input, select, textarea { font: inherit; }
 :focus-visible { outline: 3px solid #568173; outline-offset: 3px; }
 
 .skip-link { position: fixed; left: 12px; top: -100px; z-index: 2; background: white; padding: 10px; }
@@ -105,7 +105,7 @@ h2 { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
 .card { padding: clamp(15px, 2.5vw, 24px); margin-bottom: 20px; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; margin-bottom: 18px; }
 .form-group { display: flex; flex-direction: column; gap: 6px; color: var(--ink); font-size: 13px; font-weight: 700; }
-input, select {
+input, select, textarea {
     width: 100%;
     min-width: 0;
     padding: 9px 11px;
@@ -117,7 +117,11 @@ input, select {
     font-size: 14px;
     font-weight: 400;
 }
-input::placeholder { color: var(--muted); }
+input::placeholder, textarea::placeholder { color: var(--muted); }
+
+textarea { resize: vertical; }
+.report-description { grid-column: 1 / -1; }
+.report-details { min-width: 170px; max-width: 420px; white-space: pre-wrap; }
 
 .btn {
     display: inline-flex;

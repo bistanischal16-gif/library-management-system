@@ -61,6 +61,17 @@ def init_db():
         )
     """)
 
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS book_reports (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            book_id INTEGER NOT NULL REFERENCES books(id),
+            kind TEXT NOT NULL CHECK (kind IN ('lost', 'stolen', 'damaged')),
+            details TEXT NOT NULL CHECK (length(details) BETWEEN 1 AND 2000),
+            reported_on TEXT NOT NULL,
+            resolved_on TEXT
+        )
+    """)
+
     add_column_if_missing(conn, "books", "book_number", "TEXT")
     add_column_if_missing(conn, "books", "archived", "INTEGER NOT NULL DEFAULT 0")
     add_column_if_missing(conn, "books", "category", "TEXT")
