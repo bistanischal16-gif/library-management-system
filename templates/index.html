@@ -5,19 +5,23 @@
 
 {% block content %}
 
-<div class="page-header">
+<section class="dashboard-hero">
     <div>
-        <h1>Library Overview</h1>
-        <p>Welcome back! Here's what's happening in your library.</p>
+        <h1>Library overview</h1>
+        <p>Monitor your collection and manage day-to-day lending.</p>
+        <div class="actions">
+            <a class="btn btn-primary" href="{{ url_for('issue') }}"><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i> Issue a book</a>
+            <a class="btn btn-secondary" href="{{ url_for('books') }}">Browse catalog</a>
+        </div>
     </div>
-</div>
+</section>
 
 <!-- STATISTICS -->
 <div class="stats-grid">
 
     <div class="stat-card">
         <div>
-            <h4>Total Books</h4>
+            <h4>Total copies</h4>
             <h2>{{ total_books }}</h2>
         </div>
         <div class="stat-icon">
@@ -27,7 +31,7 @@
 
     <div class="stat-card">
         <div>
-            <h4>Available Books</h4>
+            <h4>Available copies</h4>
             <h2>{{ available_books }}</h2>
         </div>
         <div class="stat-icon">
@@ -37,7 +41,7 @@
 
     <div class="stat-card">
         <div>
-            <h4>Total Students</h4>
+            <h4>Registered students</h4>
             <h2>{{ total_students }}</h2>
         </div>
         <div class="stat-icon">
@@ -47,7 +51,7 @@
 
     <div class="stat-card">
         <div>
-            <h4>Currently Issued</h4>
+            <h4>Active loans</h4>
             <h2>{{ active_issues }}</h2>
         </div>
         <div class="stat-icon">
@@ -63,17 +67,16 @@
 
     <div class="page-header">
         <div>
-            <h2>Recent Book Activity</h2>
-            <p>Latest borrowing records from your library.</p>
+            <h2>Recent borrowing activity</h2>
         </div>
 
-        <a href="{{ url_for('issue') }}" class="btn btn-primary">
-            View All
+        <a href="{{ url_for('issue') }}" class="btn btn-secondary">
+            View history
             <i class="fa-solid fa-arrow-right"></i>
         </a>
     </div>
 
-    <div class="table-wrap">
+    <div class="table-wrap" role="region" aria-label="Recent borrowing activity" tabindex="0">
         <table>
             <thead>
                 <tr>

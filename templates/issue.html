@@ -7,7 +7,7 @@
 
 <div class="page-header">
     <div>
-        <h1>Issue & Return Books</h1>
+        <h1>Issue & Return</h1>
         <p>Manage book borrowing and return records.</p>
     </div>
 </div>
@@ -25,9 +25,9 @@
         <div class="form-grid">
 
             <div class="form-group">
-                <label>Select Book</label>
+                <label for="book_id">Book</label>
 
-                <select name="book_id" required>
+                <select id="book_id" name="book_id" required>
                     <option value="">Choose a book</option>
 
                     {% for book in books %}
@@ -41,9 +41,9 @@
 
 
             <div class="form-group">
-                <label>Select Student</label>
+                <label for="student_id">Student</label>
 
-                <select name="student_id" required>
+                <select id="student_id" name="student_id" required>
                     <option value="">Choose a student</option>
 
                     {% for student in students %}
@@ -68,8 +68,8 @@
 
     <div class="empty-state">
         <i class="fa-solid fa-circle-info"></i>
-        <p>You need at least one available book and one registered student to issue a book.</p>
-        <p>Add books and register students first.</p>
+        {% if not books %}<p><a href="{{ url_for('books') }}">Add an available copy</a> to issue a book.</p>{% endif %}
+        {% if not students %}<p><a href="{{ url_for('students') }}">Register a student</a> to start lending.</p>{% endif %}
     </div>
 
     {% endif %}
@@ -88,14 +88,14 @@
     </div>
 
 
-    <div class="table-wrap">
+    <div class="table-wrap" role="region" aria-label="Borrowing history" tabindex="0">
 
         <table>
 
             <thead>
                 <tr>
                     <th>Book Title</th>
-                    <th>ISBN</th>
+                    <th>Book Number</th>
                     <th>Student</th>
                     <th>Roll Number</th>
                     <th>Issue Date</th>
@@ -113,7 +113,7 @@
                 <tr>
 
                     <td><strong>{{ record.book_title }}</strong></td>
-                    <td>{{ record.isbn or '-' }}</td>
+                    <td>{{ record.book_number or '-' }}</td>
                     <td>{{ record.student_name }}</td>
                     <td>{{ record.roll_number }}</td>
                     <td>{{ record.issue_date }}</td>

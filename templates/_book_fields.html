@@ -1,0 +1,18 @@
+<div class="form-grid">
+    <label class="form-group">Book title
+        <input name="title" value="{{ book.title if book else '' }}" required>
+    </label>
+    <label class="form-group">Author
+        <input name="author" value="{{ book.author if book else '' }}" required>
+    </label>
+    <label class="form-group">Book number
+        <input name="book_number" value="{{ (book.book_number or '') if book else '' }}">
+    </label>
+    <label class="form-group">Category
+        <input name="category" value="{{ (book.category or '') if book else '' }}">
+    </label>
+    <label class="form-group">Total copies
+        <input type="number" name="quantity" min="{{ minimum_quantity|default(1) }}" max="2147483647"
+            value="{{ book.quantity if book else 1 }}" required>
+    </label>
+</div>

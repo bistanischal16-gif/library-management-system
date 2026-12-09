@@ -1,75 +1,30 @@
 {% extends "base.html" %}
 
 {% block title %}Books | Library Management{% endblock %}
-{% block page_heading %}Book Management{% endblock %}
+{% block page_heading %}Books{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
     <div>
-        <h1>Book Management</h1>
+        <h1>Books</h1>
         <p>Add, search and manage your library collection.</p>
     </div>
+    <a class="btn btn-primary" href="#add-book"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add book</a>
 </div>
-
-<!-- ADD BOOK FORM -->
-<div class="card">
-
-    <h2><i class="fa-solid fa-plus-circle"></i> Add New Book</h2>
-
-    <form method="POST" action="{{ url_for('books') }}">
-
-        <div class="form-grid">
-
-            <div class="form-group">
-                <label>Book Title</label>
-                <input type="text" name="title" placeholder="Enter book title" required>
-            </div>
-
-            <div class="form-group">
-                <label>Author</label>
-                <input type="text" name="author" placeholder="Enter author name" required>
-            </div>
-
-            <div class="form-group">
-                <label>Book Number</label>
-                <input type="text" name="book_number" placeholder="Enter book number">
-            </div>
-
-            <div class="form-group">
-                <label>Category</label>
-                <input type="text" name="category" placeholder="Enter category">
-            </div>
-
-            <div class="form-group">
-                <label>Quantity</label>
-                <input type="number" name="quantity" min="1" placeholder="Enter quantity" required>
-            </div>
-
-        </div>
-
-        <button type="submit" class="btn btn-primary">
-            <i class="fa-solid fa-plus"></i> Add Book
-        </button>
-
-    </form>
-
-</div>
-
 
 <!-- BOOK SEARCH -->
 <div class="card">
 
     <div class="page-header">
         <div>
-            <h2>Book Collection</h2>
-            <p>Manage all registered books.</p>
+            <h2>Catalog</h2>
         </div>
     </div>
 
     <form method="GET" action="{{ url_for('books') }}" class="search-bar">
 
-        <input type="text" name="search" placeholder="Search by title or author..."
+        <input type="text" name="search" aria-label="Search books" placeholder="Title, author, book number or category"
             value="{{ search_query|default('') }}">
 
         <button type="submit" class="btn btn-primary">
@@ -84,7 +39,7 @@
 
 
     <!-- BOOK TABLE -->
-    <div class="table-wrap">
+    <div class="table-wrap" role="region" aria-label="Book catalog" tabindex="0">
 
         <table>
 
@@ -109,22 +64,22 @@
                     <td>{{ book.author }}</td>
                     <td>{{ book.book_number or '-' }}</td>
                     <td>{{ book.category or '-' }}</td>
-                    <td>{{ book.available }}</td>
+                    <td><span class="badge {{ 'badge-returned' if book.available else 'badge-issued' }}">{{ book.available }} available</span></td>
                     <td>{{ book.quantity }}</td>
 
                     <td>
                         <div class="actions">
 
                             <a href="{{ url_for('edit_book', book_id=book.id) }}" class="btn btn-secondary btn-sm"
-                                title="Edit Book">
-                                <i class="fa-solid fa-pen"></i>
+                                aria-label="Edit {{ book.title }}">
+                                <i class="fa-solid fa-pen" aria-hidden="true"></i> Edit
                             </a>
 
                             <form method="POST" action="{{ url_for('delete_book', book_id=book.id) }}"
-                                onsubmit="return confirm('Are you sure you want to delete this book?');">
+                                onsubmit="return confirm('Are you sure you want to archive this book?');">
 
-                                <button type="submit" class="btn btn-danger btn-sm" title="Delete Book">
-                                    <i class="fa-solid fa-trash"></i>
+                                <button type="submit" class="btn btn-danger btn-sm" aria-label="Archive {{ book.title }}">
+                                    <i class="fa-solid fa-box-archive" aria-hidden="true"></i> Archive
                                 </button>
 
                             </form>
@@ -139,7 +94,7 @@
                     <td colspan="7">
                         <div class="empty-state">
                             <i class="fa-solid fa-book"></i>
-                            <p>No books found. Add your first book!</p>
+                            <p>{{ 'No books match your search.' if search_query else 'No books in the catalog yet.' }}</p>
                         </div>
                     </td>
                 </tr>
@@ -153,5 +108,23 @@
     </div>
 
 </div>
+
+<!-- ADD BOOK FORM -->
+<div class="card" id="add-book">
+
+    <h2><i class="fa-solid fa-plus-circle"></i> Add New Book</h2>
+
+    <form method="POST" action="{{ url_for('books') }}">
+
+        {% include "_book_fields.html" %}
+
+        <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Add Book
+        </button>
+
+    </form>
+
+</div>
+
 
 {% endblock %}

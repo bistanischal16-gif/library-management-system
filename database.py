@@ -27,6 +27,7 @@ def add_column_if_missing(conn, table, column, definition):
 
 def init_db():
     conn = get_db_connection()
+    conn.execute("BEGIN IMMEDIATE")
 
     # BOOKS TABLE
     conn.execute("""
@@ -60,8 +61,8 @@ def init_db():
         )
     """)
 
-    # ADD BOOK NUMBER AND CATEGORY
     add_column_if_missing(conn, "books", "book_number", "TEXT")
+    add_column_if_missing(conn, "books", "archived", "INTEGER NOT NULL DEFAULT 0")
     add_column_if_missing(conn, "books", "category", "TEXT")
 
     # Available quantity is separate from total quantity.
@@ -70,19 +71,39 @@ def init_db():
         for row in conn.execute("PRAGMA table_info(books)").fetchall()
     ]
 
+    if "isbn" in book_columns:
+        conn.execute("""
+            UPDATE books SET book_number = isbn
+            WHERE book_number IS NULL AND COALESCE(isbn, '') <> ''
+        """)
+
     if "available" not in book_columns:
         conn.execute(
             "ALTER TABLE books ADD COLUMN available INTEGER NOT NULL DEFAULT 0"
-        )
-
-        conn.execute(
-            "UPDATE books SET available = quantity"
         )
 
     # ADD STUDENT DETAILS
     add_column_if_missing(conn, "students", "department", "TEXT")
     add_column_if_missing(conn, "students", "email", "TEXT")
 
+    add_column_if_missing(conn, "students", "archived", "INTEGER NOT NULL DEFAULT 0")
+
+    conn.execute("CREATE INDEX IF NOT EXISTS issues_book_status ON issues (book_id, return_date)")
+    conn.execute("CREATE INDEX IF NOT EXISTS issues_student_status ON issues (student_id, return_date)")
+    # Older databases can contain counters that disagree with their loan records.
+    conn.execute("""
+        WITH outstanding AS (
+            SELECT book_id, COUNT(*) AS copies FROM issues
+            WHERE return_date IS NULL GROUP BY book_id
+        ), stock AS (
+            SELECT books.id, MAX(0, quantity - COALESCE(outstanding.copies, 0)) AS available
+            FROM books LEFT JOIN outstanding ON outstanding.book_id = books.id
+        )
+        UPDATE books
+        SET available = stock.available
+        FROM stock
+        WHERE books.id = stock.id AND books.available <> stock.available
+    """)
     conn.commit()
     conn.close()
 

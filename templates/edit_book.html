@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Edit book{% endblock %}
+{% block page_heading %}Edit book{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <h1>Edit book</h1>
+        <p>Update catalog details and the total number of copies.</p>
+    </div>
+    <a href="{{ url_for('books') }}" class="btn btn-secondary">Back to books</a>
+</header>
+<section class="card">
+    <form method="post" action="{{ url_for('edit_book', book_id=book.id) }}">
+        {% include "_book_fields.html" %}
+        <button class="btn btn-primary" type="submit">Save changes</button>
+    </form>
+</section>
+{% endblock %}
