@@ -83,7 +83,7 @@
     <div class="page-header">
         <div>
             <h2>Borrowing History</h2>
-            <p>Track issued and returned books.</p>
+            <p>Track issued, returned, and stolen books.</p>
         </div>
     </div>
 
@@ -101,6 +101,7 @@
                     <th>Issue Date</th>
                     <th>Return Date</th>
                     <th>Status</th>
+                    <th>Report Stolen</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -122,8 +123,23 @@
                     <td>
                         {% if record.status == 'Issued' %}
                         <span class="badge badge-issued">Issued</span>
+                        {% elif record.status == 'Stolen' %}
+                        <span class="badge badge-stolen">Stolen</span>
                         {% else %}
                         <span class="badge badge-returned">Returned</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if record.status == 'Issued' %}
+                        <form method="POST" action="{{ url_for('report_stolen', issue_id=record.id) }}"
+                            onsubmit="return confirm('Report this copy as stolen, close the loan, and remove one copy from inventory?');">
+                            <button type="submit" class="btn btn-danger btn-sm">Report Stolen</button>
+                        </form>
+                        {% elif record.stolen_report_id %}
+                        <a href="{{ url_for('support', _anchor='report-' ~ record.stolen_report_id) }}">View report</a>
+                        {% else %}
+                        <span class="text-muted">—</span>
                         {% endif %}
                     </td>
 
@@ -154,7 +170,7 @@
                 {% else %}
 
                 <tr>
-                    <td colspan="8">
+                    <td colspan="9">
                         <div class="empty-state">
                             <i class="fa-solid fa-book"></i>
                             <p>No borrowing records available.</p>

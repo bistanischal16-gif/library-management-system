@@ -54,7 +54,7 @@
             </thead>
             <tbody>
                 {% for report in reports %}
-                <tr>
+                <tr id="report-{{ report.id }}">
                     <td><strong>{{ report.title }}</strong>{% if report.book_number %}<br>{{ report.book_number }}{% endif %}</td>
                     <td>{{ report_types[report.kind] }}</td>
                     <td class="report-details">{{ report.details }}</td>

@@ -101,6 +101,8 @@
                     <td>
                         {% if record.status == 'Issued' %}
                         <span class="badge badge-issued">Issued</span>
+                        {% elif record.status == 'Stolen' %}
+                        <span class="badge badge-stolen">Stolen</span>
                         {% else %}
                         <span class="badge badge-returned">Returned</span>
                         {% endif %}

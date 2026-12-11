@@ -72,6 +72,7 @@ def init_db():
         )
     """)
 
+    add_column_if_missing(conn, "issues", "stolen_report_id", "INTEGER REFERENCES book_reports(id)")
     add_column_if_missing(conn, "books", "book_number", "TEXT")
     add_column_if_missing(conn, "books", "archived", "INTEGER NOT NULL DEFAULT 0")
     add_column_if_missing(conn, "books", "category", "TEXT")
@@ -105,7 +106,7 @@ def init_db():
     conn.execute("""
         WITH outstanding AS (
             SELECT book_id, COUNT(*) AS copies FROM issues
-            WHERE return_date IS NULL GROUP BY book_id
+            WHERE return_date IS NULL AND stolen_report_id IS NULL GROUP BY book_id
         ), stock AS (
             SELECT books.id, MAX(0, quantity - COALESCE(outstanding.copies, 0)) AS available
             FROM books LEFT JOIN outstanding ON outstanding.book_id = books.id

@@ -161,6 +161,7 @@ td .actions { flex-wrap: nowrap; }
 .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .badge-issued { background: #fbf0db; color: #794c14; }
 .badge-returned { background: #e9f5ea; color: #29613d; }
+.badge-stolen { background: #fdf2ef; color: #8c3831; }
 .text-muted { color: var(--muted); }
 
 .flash { background: var(--soft-green); color: #215438; padding: 12px 15px; border: 1px solid #c0dcc8; border-radius: 9px; margin-bottom: 18px; font-size: 14px; }

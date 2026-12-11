@@ -47,7 +47,7 @@ def index():
     ).fetchone()[0]
 
     active_issues = conn.execute(
-        "SELECT COUNT(*) FROM issues WHERE return_date IS NULL"
+        "SELECT COUNT(*) FROM issues WHERE return_date IS NULL AND stolen_report_id IS NULL"
     ).fetchone()[0]
 
     recent_issues = conn.execute("""
@@ -59,8 +59,9 @@ def index():
             issues.issue_date,
             issues.return_date,
             CASE
-                WHEN issues.return_date IS NULL THEN 'Issued'
-                ELSE 'Returned'
+                WHEN issues.stolen_report_id IS NOT NULL THEN 'Stolen'
+                WHEN issues.return_date IS NOT NULL THEN 'Returned'
+                ELSE 'Issued'
             END AS status
         FROM issues
         JOIN books ON issues.book_id = books.id
@@ -144,7 +145,7 @@ def edit_book(book_id):
     book = conn.execute(
         """
         SELECT books.*, (
-            SELECT COUNT(*) FROM issues WHERE book_id = books.id AND return_date IS NULL
+            SELECT COUNT(*) FROM issues WHERE book_id = books.id AND return_date IS NULL AND stolen_report_id IS NULL
         ) AS issued_count
         FROM books WHERE id = ? AND archived = 0
         """, (book_id,)
@@ -161,18 +162,18 @@ def edit_book(book_id):
         category = request.form.get("category", "").strip()
 
         try:
-            quantity = int(request.form.get("quantity", 0))
+            quantity = int(request.form.get("quantity", ""))
         except ValueError:
-            quantity = 0
+            quantity = -1
 
         issued_count = book["issued_count"]
 
-        if not title or not author or not max(1, issued_count) <= quantity <= 2_147_483_647:
+        if not title or not author or not issued_count <= quantity <= 2_147_483_647:
             flash("Enter a title, author and a valid quantity that covers all outstanding loans.", "error")
             return render_template("edit_book.html", book={**dict(book), "title": title, "author": author,
                                          "book_number": book_number, "category": category,
                                          "quantity": request.form.get("quantity", "")},
-                                   minimum_quantity=max(1, issued_count)), 400
+                                   minimum_quantity=issued_count), 400
         else:
             available = quantity - issued_count
 
@@ -190,7 +191,7 @@ def edit_book(book_id):
 
     return render_template(
         "edit_book.html", book=book,
-        minimum_quantity=max(1, book["issued_count"])
+        minimum_quantity=book["issued_count"]
     )
 
 
@@ -204,7 +205,7 @@ def delete_book(book_id):
 
     conn.execute("BEGIN IMMEDIATE")
     active_issue = conn.execute(
-        "SELECT 1 FROM issues WHERE book_id = ? AND return_date IS NULL", (book_id,)
+        "SELECT 1 FROM issues WHERE book_id = ? AND return_date IS NULL AND stolen_report_id IS NULL", (book_id,)
     ).fetchone()
 
     if active_issue:
@@ -278,7 +279,7 @@ def delete_student(student_id):
 
     conn.execute("BEGIN IMMEDIATE")
     active_issue = conn.execute(
-        "SELECT 1 FROM issues WHERE student_id = ? AND return_date IS NULL", (student_id,)
+        "SELECT 1 FROM issues WHERE student_id = ? AND return_date IS NULL AND stolen_report_id IS NULL", (student_id,)
     ).fetchone()
 
     if active_issue:
@@ -352,13 +353,15 @@ def issue():
             issues.id,
             books.title AS book_title,
             books.book_number,
+            issues.stolen_report_id,
             students.name AS student_name,
             students.roll_number,
             issues.issue_date,
             issues.return_date,
             CASE
-                WHEN issues.return_date IS NULL THEN 'Issued'
-                ELSE 'Returned'
+                WHEN issues.stolen_report_id IS NOT NULL THEN 'Stolen'
+                WHEN issues.return_date IS NOT NULL THEN 'Returned'
+                ELSE 'Issued'
             END AS status
         FROM issues
         JOIN books ON issues.book_id = books.id
@@ -386,7 +389,7 @@ def return_book(issue_id):
     conn.execute("BEGIN IMMEDIATE")
     issue_record = conn.execute("""
         SELECT book_id FROM issues
-        WHERE id = ? AND return_date IS NULL
+        WHERE id = ? AND return_date IS NULL AND stolen_report_id IS NULL
     """, (issue_id,)).fetchone()
 
     if issue_record:
@@ -399,7 +402,7 @@ def return_book(issue_id):
         conn.execute("""
             UPDATE books
             SET available = MAX(0, quantity - (
-                SELECT COUNT(*) FROM issues WHERE book_id = books.id AND return_date IS NULL
+                SELECT COUNT(*) FROM issues WHERE book_id = books.id AND return_date IS NULL AND stolen_report_id IS NULL
             ))
             WHERE id = ?
         """, (issue_record["book_id"],))
@@ -407,8 +410,39 @@ def return_book(issue_id):
         conn.commit()
         flash("Book returned successfully!", "success")
     else:
-        flash("Issue record not found or book already returned.", "error")
+        flash("This borrowing record is no longer open.", "error")
 
+    return redirect(url_for("issue"))
+
+
+@app.post(f"/issue/<int(min=1,max={SQLITE_MAX_ID}):issue_id>/stolen")
+def report_stolen(issue_id):
+    conn = request_db()
+    conn.execute("BEGIN IMMEDIATE")
+    issue_record = conn.execute("""
+        SELECT book_id FROM issues
+        WHERE id = ? AND return_date IS NULL AND stolen_report_id IS NULL
+    """, (issue_id,)).fetchone()
+
+    if issue_record is None:
+        flash("This borrowing record is no longer open.", "error")
+        return redirect(url_for("issue"))
+
+    book_id = issue_record["book_id"]
+    report = conn.execute("""
+        INSERT INTO book_reports (book_id, kind, details, reported_on)
+        VALUES (?, 'stolen', ?, ?)
+    """, (book_id, f"Borrowed copy reported stolen (loan #{issue_id}).", date.today().isoformat()))
+    conn.execute(
+        "UPDATE issues SET stolen_report_id = ? WHERE id = ?",
+        (report.lastrowid, issue_id)
+    )
+    conn.execute(
+        "UPDATE books SET quantity = MAX(0, quantity - 1) WHERE id = ?",
+        (book_id,)
+    )
+    conn.commit()
+    flash("Book reported stolen. The loan was closed and inventory was updated.", "success")
     return redirect(url_for("issue"))
 
 
